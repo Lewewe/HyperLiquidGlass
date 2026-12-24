@@ -10,8 +10,8 @@ Android 液态玻璃：普通应用和 Xposed 模块都能用，支持代码、X
 repositories { maven("https://jitpack.io") }
 
 dependencies {
-    implementation("com.github.Lewewe.HyperLiquidGlass:liquidglass:0.2.0")
-    implementation("com.github.Lewewe.HyperLiquidGlass:liquidglass-compose:0.2.0") // Compose only / 仅 Compose 需要
+    implementation("com.github.Lewewe.HyperLiquidGlass:liquidglass:0.3.0")
+    implementation("com.github.Lewewe.HyperLiquidGlass:liquidglass-compose:0.3.0") // Compose only / 仅 Compose 需要
 }
 ```
 
@@ -43,6 +43,10 @@ Box {
     Toolbar(Modifier.liquidGlass(backdrop))
 }
 ```
+
+For several backdrops, per-frame animation or your own drawing, use `liquidGlass(a, b, layer = { }) { style }` or `liquidGlassBehind`.
+
+需要叠加多个背景、逐帧动画或自绘背景时，使用 `liquidGlass(a, b, layer = { }) { style }` 或 `liquidGlassBehind`。
 
 Your own renderer / 自定义绘制：`GlassPainter(style).draw(canvas, width, height, screenX, screenY, backdrop)`
 

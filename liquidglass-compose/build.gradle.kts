@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.github.Lewewe.HyperLiquidGlass"
-version = "0.2.0"
+version = "0.3.0"
 
 android {
     namespace = "top.yzc26623.hyperliquidglass.compose"

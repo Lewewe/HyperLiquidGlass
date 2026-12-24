@@ -114,7 +114,14 @@ fun View.liquidGlass(backdrop: Backdrop, style: GlassStyle = GlassStyle()): () -
  * view or renderer. Android 13+ refracts, Android 12 frosts, older systems and software canvases
  * get a tinted pane.
  */
-class GlassPainter(val style: GlassStyle = GlassStyle()) {
+class GlassPainter(style: GlassStyle = GlassStyle()) {
+    /** Cheap to change every frame: the shader is kept. */
+    var style = style
+        set(value) {
+            field = value
+            glass?.style = value
+        }
+
     private val glass: GpuGlass? = when {
         Build.VERSION.SDK_INT >= 33 -> ShaderGlass(style)
         Build.VERSION.SDK_INT >= 31 -> FrostGlass(style)
@@ -150,10 +157,19 @@ private fun Paint.rim(canvas: Canvas, width: Int, height: Int, radius: Float, st
 
 /** The backdrop is recorded into a node, a little past the edges, and filtered on the GPU. */
 @TargetApi(31)
-private abstract class GpuGlass(protected val style: GlassStyle, private val pad: Int) {
+private abstract class GpuGlass(style: GlassStyle) {
+    var style = style
+        set(value) {
+            if (value != field) width = 0
+            field = value
+        }
     protected val node = RenderNode("liquidGlass")
     private var width = 0
     private var height = 0
+    private var pad = 0
+
+    /** How far past its edges the glass reads. */
+    abstract fun reach(): Int
 
     abstract fun effect(width: Float, height: Float, pad: Float): RenderEffect
 
@@ -161,6 +177,7 @@ private abstract class GpuGlass(protected val style: GlassStyle, private val pad
         if (width != this.width || height != this.height) {
             this.width = width
             this.height = height
+            pad = reach()
             node.setPosition(-pad, -pad, width + pad, height + pad)
             node.setRenderEffect(effect(width.toFloat(), height.toFloat(), pad.toFloat()))
         }
@@ -185,8 +202,10 @@ private abstract class GpuGlass(protected val style: GlassStyle, private val pad
 }
 
 @TargetApi(33)
-private class ShaderGlass(style: GlassStyle) : GpuGlass(style, (style.refraction + style.blur * 2).toInt()) {
+private class ShaderGlass(style: GlassStyle) : GpuGlass(style) {
     private val shader = RuntimeShader(GLASS_AGSL)
+
+    override fun reach() = (style.refraction + style.blur * 2).toInt()
 
     override fun effect(width: Float, height: Float, pad: Float): RenderEffect {
         val half = min(width, height) / 2
@@ -206,9 +225,11 @@ private class ShaderGlass(style: GlassStyle) : GpuGlass(style, (style.refraction
 
 /** Android 12: blur, tint and a rim. No refraction without a runtime shader. */
 @TargetApi(31)
-private class FrostGlass(style: GlassStyle) : GpuGlass(style, (style.blur * 2).toInt()) {
+private class FrostGlass(style: GlassStyle) : GpuGlass(style) {
     private val outline = Path()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun reach() = (style.blur * 2).toInt()
 
     override fun effect(width: Float, height: Float, pad: Float) = saturated()
 
@@ -279,7 +300,8 @@ float distanceToEdge(float2 p, float2 halfSize) {
 float2 outward(float2 p, float2 halfSize) {
     float r = min(radius * 1.5, min(halfSize.x, halfSize.y));
     float2 q = abs(p) - (halfSize - float2(r));
-    float2 away = (q.x >= 0.0 || q.y >= 0.0)
+    // Strictly greater: on the boundary itself max(q, 0) is zero, and normalising it draws a line.
+    float2 away = (q.x > 0.0 || q.y > 0.0)
         ? normalize(max(q, 0.0))
         : float2(step(q.y, q.x), 1.0 - step(q.y, q.x));
     return sign(p) * away;
