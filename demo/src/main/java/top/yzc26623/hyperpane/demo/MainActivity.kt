@@ -26,9 +26,11 @@ class MainActivity : Activity() {
             private val colors = intArrayOf(0xFF1E3A8A.toInt(), 0xFFEC4899.toInt(), 0xFFF59E0B.toInt(), 0xFF10B981.toInt())
 
             override fun onDraw(canvas: Canvas) {
+                // Scrolls for ever, to show the glass following a moving backdrop.
+                canvas.translate(0f, -(android.os.SystemClock.uptimeMillis() / 4 % 640).toFloat())
                 var i = 0
                 var y = 0f
-                while (y < height) {
+                while (y < height + 640) {
                     paint.color = colors[i++ % colors.size]
                     canvas.drawRect(0f, y, width.toFloat(), y + 160f, paint)
                     paint.color = Color.WHITE
@@ -39,9 +41,10 @@ class MainActivity : Activity() {
                 paint.color = Color.BLACK
                 var x = 0f
                 while (x < width) {
-                    canvas.drawRect(x, 0f, x + 6f, height.toFloat(), paint)
+                    canvas.drawRect(x, 0f, x + 6f, height + 640f, paint)
                     x += 180f
                 }
+                postInvalidateOnAnimation()
             }
         }
         val root = FrameLayout(this)

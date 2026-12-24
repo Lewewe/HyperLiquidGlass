@@ -21,9 +21,9 @@ An app cannot see through its own window, so you say what to refract:
 | `Backdrop.view(view)` | A live view in the same window, behind the glass / 同一窗口中位于玻璃下方的 View |
 | `Backdrop { canvas -> }` | Anything you can draw, in screen coordinates / 任何可绘制的内容（屏幕坐标） |
 
-If the backdrop itself changes, call `invalidate()` on the glass view.
+`Backdrop.view` follows the view as it redraws. For your own backdrop, override `changed` or call `invalidate()` on the glass view.
 
-背景内容变化时，请对玻璃 View 调用 `invalidate()`。
+`Backdrop.view` 会随目标 View 重绘自动更新。自定义背景请重写 `changed`，或对玻璃 View 调用 `invalidate()`。
 
 ## Style / 样式
 

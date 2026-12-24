@@ -26,6 +26,9 @@ import kotlin.math.sin
 fun interface Backdrop {
     fun draw(canvas: Canvas)
 
+    /** Asked once a frame: true when what is behind has been redrawn, so the glass is too. */
+    val changed: Boolean get() = false
+
     companion object {
         /** A still picture covering the screen: a wallpaper, album art, a screenshot. */
         fun bitmap(bitmap: Bitmap, left: Float = 0f, top: Float = 0f) =
@@ -34,10 +37,13 @@ fun interface Backdrop {
         /** A live view in the same window. It must not contain the glass, or it draws itself. */
         fun view(source: View): Backdrop {
             val at = IntArray(2)
-            return Backdrop { canvas ->
-                source.getLocationOnScreen(at)
-                canvas.translate(at[0].toFloat(), at[1].toFloat())
-                source.draw(canvas)
+            return object : Backdrop {
+                override fun draw(canvas: Canvas) {
+                    source.getLocationOnScreen(at)
+                    canvas.translate(at[0].toFloat(), at[1].toFloat())
+                    source.draw(canvas)
+                }
+                override val changed get() = source.isDirty
             }
         }
     }
@@ -75,7 +81,7 @@ fun View.liquidGlass(backdrop: Backdrop, style: GlassStyle = GlassStyle()): () -
         private var y = Int.MIN_VALUE
         override fun onPreDraw(): Boolean {
             getLocationOnScreen(at)
-            if (at[0] != x || at[1] != y) {
+            if (at[0] != x || at[1] != y || backdrop.changed) {
                 x = at[0]
                 y = at[1]
                 view.invalidate()
