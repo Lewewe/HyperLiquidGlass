@@ -1,35 +1,81 @@
 # HyperPane
 
-Liquid glass for ordinary Android Views, made for Xposed modules. One file, no dependencies, Android 13+.
+Liquid glass for Android: in any app, in Xposed modules, from code, XML or Jetpack Compose.
 
-给普通 Android View 用的液态玻璃，为 Xposed 模块而做。只有一个文件，无依赖，需要 Android 13 及以上。
+Android 液态玻璃：普通应用和 Xposed 模块都能用，支持代码、XML 和 Jetpack Compose。
+
+## Add it / 引入
+
+```kotlin
+repositories { maven("https://jitpack.io") }
+
+dependencies {
+    implementation("com.github.Lewewe.HyperPane:hyperpane:0.2.0")
+    implementation("com.github.Lewewe.HyperPane:hyperpane-compose:0.2.0") // Compose only / 仅 Compose 需要
+}
+```
+
+## Use it / 使用
+
+Any View / 任意 View：
 
 ```kotlin
 val remove = card.liquidGlass(Backdrop.bitmap(wallpaper))
 // later: remove()  // puts the old background back
 ```
 
+XML:
+
+```xml
+<top.yzc26623.hyperpane.LiquidGlassView
+    android:layout_width="match_parent"
+    android:layout_height="80dp"
+    app:glassBackdrop="@id/picture"
+    app:glassCornerRadius="40dp" />
+```
+
+Jetpack Compose:
+
+```kotlin
+val backdrop = rememberGlassBackdrop()
+Box {
+    Content(Modifier.glassBackdrop(backdrop))
+    Toolbar(Modifier.liquidGlass(backdrop))
+}
+```
+
+Your own renderer / 自定义绘制：`GlassPainter(style).draw(canvas, width, height, screenX, screenY, backdrop)`
+
 ## What is behind the glass / 玻璃后面是什么
 
-An app cannot see through its own window, so you say what to refract:
+An app cannot see through its own window, so you say what to refract. The glass must not be inside its own backdrop.
 
-应用看不到自己窗口后面的内容，所以要由你指定折射什么：
+应用看不到自己窗口后面的内容，所以要由你指定折射什么。玻璃不能放在它自己的背景内部。
 
 | Backdrop | Use it for / 适用 |
 |---|---|
 | `Backdrop.bitmap(bitmap)` | A wallpaper, album art or screenshot covering the screen / 铺满屏幕的壁纸、封面或截图 |
-| `Backdrop.view(view)` | A live view in the same window, behind the glass / 同一窗口中位于玻璃下方的 View |
+| `Backdrop.view(view)` | A live view in the same window / 同一窗口中实时更新的 View |
 | `Backdrop { canvas -> }` | Anything you can draw, in screen coordinates / 任何可绘制的内容（屏幕坐标） |
+| `rememberGlassBackdrop()` | Composables / Compose 内容 |
 
-`Backdrop.view` follows the view as it redraws. For your own backdrop, override `changed` or call `invalidate()` on the glass view.
+`Backdrop.view` follows the view and its children as they redraw. For your own backdrop, override `changed` or call `invalidate()` on the glass view. Video on a `SurfaceView` cannot be captured.
 
-`Backdrop.view` 会随目标 View 重绘自动更新。自定义背景请重写 `changed`，或对玻璃 View 调用 `invalidate()`。
+`Backdrop.view` 会随目标 View 及其子 View 重绘自动更新。自定义背景请重写 `changed`，或对玻璃 View 调用 `invalidate()`。`SurfaceView` 上的视频无法截取。
+
+## Android versions / 系统版本
+
+| Android | Glass / 效果 |
+|---|---|
+| 13+ | Refraction, colour fringe, blur, rim light / 折射、色散、模糊、边缘光 |
+| 12 | Blur, tint, rim / 模糊、着色、边线 |
+| 7–11 | Tinted pane with a rim / 半透明着色面板和边线 |
 
 ## Style / 样式
 
-`GlassStyle` sets corner radius, bevel width, refraction, colour fringe, blur, saturation, tint and the rim light. Sizes are in pixels.
+`GlassStyle` sets corner radius, bevel width, refraction, colour fringe, blur, saturation, tint and the rim light. Sizes are in pixels; XML takes dp.
 
-`GlassStyle` 可调圆角、斜面宽度、折射、色散、模糊、饱和度、着色和边缘光。尺寸单位为像素。
+`GlassStyle` 可调圆角、斜面宽度、折射、色散、模糊、饱和度、着色和边缘光。代码中尺寸单位为像素，XML 中可用 dp。
 
 ## Demo
 
@@ -39,8 +85,8 @@ An app cannot see through its own window, so you say what to refract:
 
 ## License / 许可
 
-AGPL-3.0. A module that ships this library must publish its own source under a compatible license.
+AGPL-3.0. An app or module that ships this library must publish its own source under a compatible license.
 
-AGPL-3.0。使用本库并发布的模块，需要以兼容的许可证公开自己的源代码。
+AGPL-3.0。使用本库并发布的应用或模块，需要以兼容的许可证公开自己的源代码。
 
 See [NOTICE](NOTICE) for code that follows [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass).

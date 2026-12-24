@@ -48,7 +48,9 @@ class MainActivity : Activity() {
             }
         }
         val root = FrameLayout(this)
+        picture.id = R.id.picture
         root.addView(picture)
+        layoutInflater.inflate(R.layout.xml_pane, root)
 
         fun pane(text: String, w: Int, h: Int, top: Int, style: GlassStyle) {
             val view = TextView(this).apply {

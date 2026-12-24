@@ -1,12 +1,14 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "top.yzc26623.hyperpane.demo"
-    compileSdk = 36
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    buildFeatures { compose = true }
     defaultConfig {
-        minSdk = 33
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
@@ -14,5 +16,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":hyperpane"))
+    implementation(project(":hyperpane-compose"))
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.compose.foundation:foundation")
 }

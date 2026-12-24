@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="LiquidGlassView">
+        <attr name="glassBackdrop" format="reference" />
+        <attr name="glassCornerRadius" format="dimension" />
+        <attr name="glassBevel" format="dimension" />
+        <attr name="glassRefraction" format="dimension" />
+        <attr name="glassDispersion" format="float" />
+        <attr name="glassBlur" format="dimension" />
+        <attr name="glassSaturation" format="float" />
+        <attr name="glassTint" format="color" />
+        <attr name="glassHighlight" format="float" />
+        <attr name="glassLightAngle" format="float" />
+    </declare-styleable>
+</resources>

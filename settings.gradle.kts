@@ -12,4 +12,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "HyperPane"
-include(":hyperpane", ":demo")
+include(":hyperpane", ":hyperpane-compose", ":demo")

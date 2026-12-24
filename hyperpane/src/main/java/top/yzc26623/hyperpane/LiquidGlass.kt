@@ -7,6 +7,8 @@ package top.yzc26623.hyperpane
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.ColorFilter
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
@@ -15,8 +17,11 @@ import android.graphics.RenderEffect
 import android.graphics.RenderNode
 import android.graphics.RuntimeShader
 import android.graphics.Shader
+import android.annotation.TargetApi
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import kotlin.math.cos
 import kotlin.math.min
@@ -43,11 +48,15 @@ fun interface Backdrop {
                     canvas.translate(at[0].toFloat(), at[1].toFloat())
                     source.draw(canvas)
                 }
-                override val changed get() = source.isDirty
+                override val changed get() = source.anyDirty()
             }
         }
     }
 }
+
+// Invalidating a child does not mark its parents, so a whole tree has to be asked.
+private fun View.anyDirty(): Boolean = visibility == View.VISIBLE &&
+    (isDirty || this is ViewGroup && (0 until childCount).any { getChildAt(it).anyDirty() })
 
 /** Sizes are in pixels. */
 data class GlassStyle(
@@ -100,38 +109,88 @@ fun View.liquidGlass(backdrop: Backdrop, style: GlassStyle = GlassStyle()): () -
     }
 }
 
-private class LiquidGlassDrawable(
-    private val view: View,
-    private val backdrop: Backdrop,
-    private val style: GlassStyle,
-) : Drawable() {
-    private val node = RenderNode("liquidGlass")
-    private val shader = RuntimeShader(GLASS_AGSL)
-    private val at = IntArray(2)
+/**
+ * Draws one pane of glass on any canvas. [liquidGlass] is the easy way in; use this from your own
+ * view or renderer. Android 13+ refracts, Android 12 frosts, older systems and software canvases
+ * get a tinted pane.
+ */
+class GlassPainter(val style: GlassStyle = GlassStyle()) {
+    private val glass: GpuGlass? = when {
+        Build.VERSION.SDK_INT >= 33 -> ShaderGlass(style)
+        Build.VERSION.SDK_INT >= 31 -> FrostGlass(style)
+        else -> null
+    }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    override fun draw(canvas: Canvas) {
-        // RenderEffect needs the GPU; a software canvas (a screenshot of the view) gets nothing.
-        val w = bounds.width()
-        val h = bounds.height()
-        if (!canvas.isHardwareAccelerated || w <= 0 || h <= 0) return
-        view.getLocationOnScreen(at)
-        // Recorded a little past the edges so that refraction and blur have something to read.
-        val pad = (style.refraction + style.blur * 2).toInt()
-        node.setPosition(bounds.left - pad, bounds.top - pad, bounds.right + pad, bounds.bottom + pad)
+    /** The pane covers 0,0 to [width],[height] of [canvas], and sits at [screenX],[screenY]. */
+    fun draw(canvas: Canvas, width: Int, height: Int, screenX: Float, screenY: Float, backdrop: Backdrop, alpha: Float = 1f) {
+        if (width <= 0 || height <= 0) return
+        if (glass != null && canvas.isHardwareAccelerated) {
+            glass.draw(canvas, width, height, screenX, screenY, backdrop, alpha)
+        } else {
+            val radius = min(style.cornerRadius, min(width, height) / 2f)
+            // Nothing is blurred here, so the fill has to be stronger to keep text readable.
+            paint.style = Paint.Style.FILL
+            // No tint means white here, not transparent black.
+            paint.color = if (style.tint ushr 24 == 0) -1 else style.tint
+            paint.alpha = (maxOf(style.tint ushr 24, 0x66) * alpha).toInt()
+            canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, paint)
+            paint.rim(canvas, width, height, radius, style.highlight * alpha)
+        }
+    }
+}
+
+private fun Paint.rim(canvas: Canvas, width: Int, height: Int, radius: Float, strength: Float) {
+    style = Paint.Style.STROKE
+    strokeWidth = 2f
+    color = -1
+    this.alpha = (strength.coerceIn(0f, 1f) * 255).toInt()
+    canvas.drawRoundRect(1f, 1f, width - 1f, height - 1f, radius, radius, this)
+}
+
+/** The backdrop is recorded into a node, a little past the edges, and filtered on the GPU. */
+@TargetApi(31)
+private abstract class GpuGlass(protected val style: GlassStyle, private val pad: Int) {
+    protected val node = RenderNode("liquidGlass")
+    private var width = 0
+    private var height = 0
+
+    abstract fun effect(width: Float, height: Float, pad: Float): RenderEffect
+
+    open fun draw(canvas: Canvas, width: Int, height: Int, screenX: Float, screenY: Float, backdrop: Backdrop, alpha: Float) {
+        if (width != this.width || height != this.height) {
+            this.width = width
+            this.height = height
+            node.setPosition(-pad, -pad, width + pad, height + pad)
+            node.setRenderEffect(effect(width.toFloat(), height.toFloat(), pad.toFloat()))
+        }
         val record = node.beginRecording()
         try {
-            record.translate((pad - at[0] - bounds.left).toFloat(), (pad - at[1] - bounds.top).toFloat())
+            record.translate(pad - screenX, pad - screenY)
             backdrop.draw(record)
         } finally {
             node.endRecording()
         }
-        node.setRenderEffect(effect(w.toFloat(), h.toFloat(), pad.toFloat()))
+        node.alpha = alpha
         canvas.drawRenderNode(node)
     }
 
-    private fun effect(w: Float, h: Float, pad: Float): RenderEffect {
-        val half = min(w, h) / 2
-        shader.setFloatUniform("size", w, h)
+    protected fun saturated(): RenderEffect {
+        var input = RenderEffect.createColorFilterEffect(
+            ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(style.saturation) }),
+        )
+        if (style.blur > 0) input = RenderEffect.createBlurEffect(style.blur, style.blur, input, Shader.TileMode.CLAMP)
+        return input
+    }
+}
+
+@TargetApi(33)
+private class ShaderGlass(style: GlassStyle) : GpuGlass(style, (style.refraction + style.blur * 2).toInt()) {
+    private val shader = RuntimeShader(GLASS_AGSL)
+
+    override fun effect(width: Float, height: Float, pad: Float): RenderEffect {
+        val half = min(width, height) / 2
+        shader.setFloatUniform("size", width, height)
         shader.setFloatUniform("pad", pad)
         shader.setFloatUniform("radius", min(style.cornerRadius, half))
         shader.setFloatUniform("bevel", min(style.bevel, half).coerceAtLeast(1f))
@@ -141,18 +200,53 @@ private class LiquidGlassDrawable(
         val angle = Math.toRadians(style.lightAngle.toDouble()).toFloat()
         shader.setFloatUniform("light", cos(angle), sin(angle))
         shader.setFloatUniform("highlight", style.highlight)
+        return RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"), saturated())
+    }
+}
 
-        var input = RenderEffect.createColorFilterEffect(
-            ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(style.saturation) }),
-        )
-        if (style.blur > 0) {
-            input = RenderEffect.createBlurEffect(style.blur, style.blur, input, Shader.TileMode.CLAMP)
-        }
-        return RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"), input)
+/** Android 12: blur, tint and a rim. No refraction without a runtime shader. */
+@TargetApi(31)
+private class FrostGlass(style: GlassStyle) : GpuGlass(style, (style.blur * 2).toInt()) {
+    private val outline = Path()
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun effect(width: Float, height: Float, pad: Float) = saturated()
+
+    override fun draw(canvas: Canvas, width: Int, height: Int, screenX: Float, screenY: Float, backdrop: Backdrop, alpha: Float) {
+        val radius = min(style.cornerRadius, min(width, height) / 2f)
+        outline.rewind()
+        outline.addRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, Path.Direction.CW)
+        val saved = canvas.save()
+        canvas.clipPath(outline)
+        super.draw(canvas, width, height, screenX, screenY, backdrop, alpha)
+        paint.style = Paint.Style.FILL
+        paint.color = style.tint
+        paint.alpha = ((style.tint ushr 24) * alpha).toInt()
+        canvas.drawPaint(paint)
+        canvas.restoreToCount(saved)
+        paint.rim(canvas, width, height, radius, style.highlight * alpha)
+    }
+}
+
+private class LiquidGlassDrawable(
+    private val view: View,
+    private val backdrop: Backdrop,
+    style: GlassStyle,
+) : Drawable() {
+    private val painter = GlassPainter(style)
+    private val at = IntArray(2)
+    private var opacity = 1f
+
+    override fun draw(canvas: Canvas) {
+        view.getLocationOnScreen(at)
+        val saved = canvas.save()
+        canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
+        painter.draw(canvas, bounds.width(), bounds.height(), (at[0] + bounds.left).toFloat(), (at[1] + bounds.top).toFloat(), backdrop, opacity)
+        canvas.restoreToCount(saved)
     }
 
     override fun setAlpha(alpha: Int) {
-        node.alpha = alpha / 255f
+        opacity = alpha / 255f
         invalidateSelf()
     }
 
@@ -162,6 +256,7 @@ private class LiquidGlassDrawable(
     override fun getOpacity() = PixelFormat.TRANSLUCENT
 }
 
+@TargetApi(33)
 private const val GLASS_AGSL = """
 uniform shader content;
 uniform float2 size;
