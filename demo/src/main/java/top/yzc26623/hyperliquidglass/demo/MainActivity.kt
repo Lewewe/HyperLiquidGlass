@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Lewewe
-package top.yzc26623.hyperpane.demo
+package top.yzc26623.hyperliquidglass.demo
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -13,9 +13,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
-import top.yzc26623.hyperpane.Backdrop
-import top.yzc26623.hyperpane.GlassStyle
-import top.yzc26623.hyperpane.liquidGlass
+import top.yzc26623.hyperliquidglass.Backdrop
+import top.yzc26623.hyperliquidglass.GlassStyle
+import top.yzc26623.hyperliquidglass.liquidGlass
 
 /** Stripes and text behind, so bending is easy to judge. Drag the panes. */
 class MainActivity : Activity() {
@@ -35,7 +35,7 @@ class MainActivity : Activity() {
                     canvas.drawRect(0f, y, width.toFloat(), y + 160f, paint)
                     paint.color = Color.WHITE
                     paint.textSize = 72f
-                    canvas.drawText("HyperPane liquid glass 液态玻璃 $i", 40f, y + 104f, paint)
+                    canvas.drawText("HyperLiquidGlass liquid glass 液态玻璃 $i", 40f, y + 104f, paint)
                     y += 160f
                 }
                 paint.color = Color.BLACK

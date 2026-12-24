@@ -3,7 +3,7 @@
 //
 // The refraction profile and the rounded-rectangle SDF gradient follow Kyant0/AndroidLiquidGlass
 // (Copyright 2025 Kyant, Apache License 2.0). See NOTICE.
-package top.yzc26623.hyperpane
+package top.yzc26623.hyperliquidglass
 
 import android.graphics.Bitmap
 import android.graphics.Canvas

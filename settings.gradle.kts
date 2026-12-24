@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "HyperPane"
-include(":hyperpane", ":hyperpane-compose", ":demo")
+rootProject.name = "HyperLiquidGlass"
+include(":liquidglass", ":liquidglass-compose", ":demo")

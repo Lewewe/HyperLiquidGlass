@@ -1,4 +1,4 @@
-# HyperPane
+# HyperLiquidGlass
 
 Liquid glass for Android: in any app, in Xposed modules, from code, XML or Jetpack Compose.
 
@@ -10,8 +10,8 @@ Android 液态玻璃：普通应用和 Xposed 模块都能用，支持代码、X
 repositories { maven("https://jitpack.io") }
 
 dependencies {
-    implementation("com.github.Lewewe.HyperPane:hyperpane:0.2.0")
-    implementation("com.github.Lewewe.HyperPane:hyperpane-compose:0.2.0") // Compose only / 仅 Compose 需要
+    implementation("com.github.Lewewe.HyperLiquidGlass:liquidglass:0.2.0")
+    implementation("com.github.Lewewe.HyperLiquidGlass:liquidglass-compose:0.2.0") // Compose only / 仅 Compose 需要
 }
 ```
 
@@ -27,7 +27,7 @@ val remove = card.liquidGlass(Backdrop.bitmap(wallpaper))
 XML:
 
 ```xml
-<top.yzc26623.hyperpane.LiquidGlassView
+<top.yzc26623.hyperliquidglass.LiquidGlassView
     android:layout_width="match_parent"
     android:layout_height="80dp"
     app:glassBackdrop="@id/picture"

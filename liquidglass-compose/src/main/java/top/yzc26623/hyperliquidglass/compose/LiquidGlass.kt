@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Lewewe
-package top.yzc26623.hyperpane.compose
+package top.yzc26623.hyperliquidglass.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,9 +21,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import top.yzc26623.hyperpane.Backdrop
-import top.yzc26623.hyperpane.GlassPainter
-import top.yzc26623.hyperpane.GlassStyle
+import top.yzc26623.hyperliquidglass.Backdrop
+import top.yzc26623.hyperliquidglass.GlassPainter
+import top.yzc26623.hyperliquidglass.GlassStyle
 
 /** Composables recorded so that glass can refract them. */
 class GlassBackdropState internal constructor(internal val layer: GraphicsLayer) {

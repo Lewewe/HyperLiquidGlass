@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Lewewe
-package top.yzc26623.hyperpane.demo
+package top.yzc26623.hyperliquidglass.demo
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -27,9 +27,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.yzc26623.hyperpane.compose.glassBackdrop
-import top.yzc26623.hyperpane.compose.liquidGlass
-import top.yzc26623.hyperpane.compose.rememberGlassBackdrop
+import top.yzc26623.hyperliquidglass.compose.glassBackdrop
+import top.yzc26623.hyperliquidglass.compose.liquidGlass
+import top.yzc26623.hyperliquidglass.compose.rememberGlassBackdrop
 
 /** Glass over moving composables. */
 class ComposeActivity : ComponentActivity() {
@@ -47,7 +47,7 @@ class ComposeActivity : ComponentActivity() {
                         val colors = listOf(Color(0xFF1E3A8A), Color(0xFFEC4899), Color(0xFFF59E0B), Color(0xFF10B981))
                         repeat(24) {
                             Box(Modifier.fillMaxWidth().height(56.dp).background(colors[it % 4])) {
-                                BasicText("HyperPane Compose 液态玻璃 $it", Modifier.align(Alignment.CenterStart), text)
+                                BasicText("HyperLiquidGlass Compose 液态玻璃 $it", Modifier.align(Alignment.CenterStart), text)
                             }
                         }
                     }

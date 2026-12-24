@@ -4,11 +4,11 @@ plugins {
     id("maven-publish")
 }
 
-group = "com.github.Lewewe.HyperPane"
+group = "com.github.Lewewe.HyperLiquidGlass"
 version = "0.2.0"
 
 android {
-    namespace = "top.yzc26623.hyperpane.compose"
+    namespace = "top.yzc26623.hyperliquidglass.compose"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig { minSdk = 24 }
     buildFeatures { compose = true }
@@ -16,7 +16,7 @@ android {
 }
 
 dependencies {
-    api(project(":hyperpane"))
+    api(project(":liquidglass"))
     api(platform("androidx.compose:compose-bom:2026.08.00"))
     api("androidx.compose.ui:ui")
 }

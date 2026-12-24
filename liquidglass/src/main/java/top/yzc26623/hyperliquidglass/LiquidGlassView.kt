@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Lewewe
-package top.yzc26623.hyperpane
+package top.yzc26623.hyperliquidglass
 
 import android.content.Context
 import android.util.AttributeSet

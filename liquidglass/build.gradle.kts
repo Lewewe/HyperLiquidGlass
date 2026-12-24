@@ -3,11 +3,11 @@ plugins {
     id("maven-publish")
 }
 
-group = "com.github.Lewewe.HyperPane"
+group = "com.github.Lewewe.HyperLiquidGlass"
 version = "0.2.0"
 
 android {
-    namespace = "top.yzc26623.hyperpane"
+    namespace = "top.yzc26623.hyperliquidglass"
     compileSdk = 36
     // Refraction needs 33 (AGSL); below that the glass falls back, see GlassPainter.
     defaultConfig { minSdk = 24 }
