@@ -1,0 +1,9 @@
+HyperPane
+Copyright (C) 2026 Lewewe
+Licensed under the GNU Affero General Public License, version 3. See LICENSE.
+
+The refraction profile and the rounded-rectangle SDF gradient in
+hyperpane/src/main/java/top/yzc26623/hyperpane/LiquidGlass.kt follow
+AndroidLiquidGlass (https://github.com/Kyant0/AndroidLiquidGlass),
+Copyright 2025 Kyant, licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0), and were modified here.
